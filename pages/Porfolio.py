@@ -90,3 +90,72 @@ def calculate_portfolio_metrics(portfolio_returns):
         'max_drawdown': max_drawdown,
         'volatility': volatility
     }
+
+# ========================
+# SIDEBAR - CONTRÔLES (QUANT B)
+# ========================
+
+st.sidebar.header("⚙️ Paramètres du Portefeuille")
+
+# Définition des actifs
+asset_names = ["Asset X", "Asset Y", "Asset Z", "Asset W"]
+selected_assets = st.sidebar.multiselect(
+    "Choisir les actifs (min 3)",
+    options=asset_names,
+    default=asset_names[:3]
+)
+
+if len(selected_assets) < 3:
+    st.warning("Veuillez sélectionner au moins 3 actifs pour l'analyse de portefeuille.")
+    st.stop()
+
+# Période d'analyse
+period = st.sidebar.selectbox(
+    "Période d'analyse",
+    ["3 mois (90 jours)", "6 mois (180 jours)", "1 an (252 jours)"],
+    index=2
+)
+
+period_days = {
+    "3 mois (90 jours)": 90,
+    "6 mois (180 jours)": 180,
+    "1 an (252 jours)": 252
+}[period]
+
+# Capital initial
+initial_capital = st.sidebar.number_input(
+    "Capital initial (€)",
+    min_value=1000,
+    max_value=1000000,
+    value=50000,
+    step=5000
+)
+
+st.sidebar.markdown("---")
+st.sidebar.subheader("Poids d'Allocation")
+
+n_selected = len(selected_assets)
+weights = []
+total_weight = 0
+
+# Sliders pour les poids d'allocation
+for i, asset in enumerate(selected_assets):
+    weight = st.sidebar.slider(
+        f"Poids {asset}",
+        min_value=0.0,
+        max_value=1.0,
+        value=1.0/n_selected,
+        step=0.01,
+        key=f"weight_{asset}"
+    )
+    weights.append(weight)
+    total_weight += weight
+
+# Normalisation des poids pour assurer la somme à 1
+if total_weight > 0:
+    weights = np.array(weights) / total_weight
+else:
+    weights = np.array([1.0/n_selected] * n_selected)
+    
+# Afficher les poids normalisés
+st.sidebar.info(f"Poids normalisés: {', '.join([f'{w:.2f}' for w in weights])}. Somme: {weights.sum():.2f}")
