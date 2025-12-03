@@ -159,3 +159,14 @@ else:
     
 # Afficher les poids normalisés
 st.sidebar.info(f"Poids normalisés: {', '.join([f'{w:.2f}' for w in weights])}. Somme: {weights.sum():.2f}")
+
+# ========================
+# GÉNÉRATION DES DONNÉES ET CALCULS
+# ========================
+
+# Générer les données pour les actifs sélectionnés
+df_prices = generate_multi_asset_test_data(selected_assets, days=period_days)
+
+# Calcul de la valeur du portefeuille
+portfolio_value = calculate_portfolio_value(df_prices, weights, initial_capital)
+portfolio_metrics = calculate_portfolio_metrics(portfolio_value)
