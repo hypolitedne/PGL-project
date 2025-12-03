@@ -75,29 +75,61 @@ def calculate_momentum_strategy(df, lookback=20, initial_capital=10000):
 
 # Fonction pour calculer la valeur du portfolio (de 1 actif) avec une strategie momentum
 
-def calculate_metrics(returns):
-    """Calcule les métriques de performance"""
-    total_return = (returns.iloc[-1] / returns.iloc[0] - 1) * 100
+# ========================
+# CALCUL DES MÉTRIQUES
+# ========================
+
+def calculate_metrics(portfolio_values, prices):
+    """Calcule des métriques de performance complètes"""
+    returns = portfolio_values.pct_change().dropna()
     
-    # Sharpe Ratio (annualisé, assuming daily data)
-    mean_return = returns.pct_change().mean()
-    std_return = returns.pct_change().std()
+    # Rendement total
+    total_return = (portfolio_values.iloc[-1] / portfolio_values.iloc[0] - 1) * 100
+    
+    # Rendement annualisé
+    years = len(portfolio_values) / 252
+    annualized_return = (((portfolio_values.iloc[-1] / portfolio_values.iloc[0]) ** (1/years)) - 1) * 100 if years > 0 else 0
+    
+    # Sharpe Ratio (annualisé, supposant rf=0)
+    mean_return = returns.mean()
+    std_return = returns.std()
     sharpe_ratio = (mean_return / std_return) * np.sqrt(252) if std_return != 0 else 0
     
     # Max Drawdown
-    cummax = returns.cummax()
-    drawdown = (returns - cummax) / cummax
+    cummax = portfolio_values.cummax()
+    drawdown = (portfolio_values - cummax) / cummax
     max_drawdown = drawdown.min() * 100
     
     # Volatilité annualisée
-    volatility = returns.pct_change().std() * np.sqrt(252) * 100
+    volatility = returns.std() * np.sqrt(252) * 100
+    
+    # Sortino Ratio (pénalise uniquement la volatilité à la baisse)
+    downside_returns = returns[returns < 0]
+    downside_std = downside_returns.std() * np.sqrt(252)
+    sortino_ratio = (mean_return * 252) / downside_std if downside_std != 0 else 0
+    
+    # Calmar Ratio
+    calmar_ratio = annualized_return / abs(max_drawdown) if max_drawdown != 0 else 0
+    
+    # Win Rate
+    win_rate = (returns > 0).sum() / len(returns) * 100 if len(returns) > 0 else 0
     
     return {
         'total_return': total_return,
+        'annualized_return': annualized_return,
         'sharpe_ratio': sharpe_ratio,
+        'sortino_ratio': sortino_ratio,
         'max_drawdown': max_drawdown,
-        'volatility': volatility
+        'volatility': volatility,
+        'calmar_ratio': calmar_ratio,
+        'win_rate': win_rate
     }
+
+def calculate_drawdown_series(portfolio_values):
+    """Calcule la série de drawdown"""
+    cummax = portfolio_values.cummax()
+    drawdown = (portfolio_values - cummax) / cummax * 100
+    return drawdown
 
 # Fonction pour calculer les differentes metriques de performance comme le rendement, le sharp ration, la vol ...
 
@@ -109,13 +141,13 @@ st.sidebar.header("⚙️ Paramètres")
 
 # Sélection de l'actif
 asset = st.sidebar.selectbox(
-    "Actif à analyser",
+    "📊 Actif à analyser",
     ["ENGI.PA (Engie)", "BNP.PA (BNP Paribas)", "EUR/USD"]
 )
 
 # Période d'analyse
 period = st.sidebar.selectbox(
-    "Période d'analyse",
+    "📅 Période d'analyse",
     ["1 mois (30 jours)", "3 mois (90 jours)", "6 mois (180 jours)", "1 an (252 jours)"],
     index=3
 )
@@ -124,7 +156,8 @@ period_days = {
     "1 mois (30 jours)": 30,
     "3 mois (90 jours)": 90,
     "6 mois (180 jours)": 180,
-    "1 an (252 jours)": 252
+    "1 an (252 jours)": 252,
+    "2 ans (504 jours)": 504
 }[period]
 
 
@@ -135,7 +168,8 @@ st.sidebar.subheader("Stratégie de Trading")
 
 strategy = st.sidebar.selectbox(
     "Choisir une stratégie",
-    ["Buy and Hold", "Momentum"]
+    ["Buy and Hold", "Momentum"],
+    help="Sélectionnez la stratégie de backtesting à appliquer"
 )
 
 # Paramètres de la stratégie Momentum
@@ -145,19 +179,27 @@ if strategy == "Momentum":
         min_value=5,
         max_value=50,
         value=20,
-        step=5
+        step=5,
+        help="Période pour calculer la ,moyenne mobile"
     )
 else:
     lookback_period = 20
 
 # Capital initial
 initial_capital = st.sidebar.number_input(
-    "Capital initial (€)",
+    "💰 Capital initial (€)",
     min_value=1000,
     max_value=1000000,
     value=10000,
-    step=1000
+    step=1000,
+    help="Capital initial pour le backtesting"
 )
+
+# Options d'affichage
+st.sidebar.markdown("---")
+st.sidebar.subheader("🎨 Options d'affichage")
+show_signals = st.sidebar.checkbox("Afficher les signaux d'achat/vente", value=False)
+show_volume = st.sidebar.checkbox("Afficher le volume", value=False)
 
 # ========================
 # GÉNÉRATION DES DONNÉES
