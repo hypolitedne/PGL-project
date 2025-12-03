@@ -214,3 +214,44 @@ with col5:
     )
 
 st.markdown("---")
+
+
+# ========================
+# GRAPHIQUE PRINCIPAL : ÉVOLUTION DU PORTEFEUILLE
+# ========================
+
+st.subheader("📈 Évolution du Portefeuille et des Actifs Composants")
+
+# Normalisation des prix des actifs à la valeur de départ du portefeuille
+df_normalized = (df_prices / df_prices.iloc[0]) * initial_capital
+
+fig = go.Figure()
+
+# Courbes des actifs individuels (normalisées)
+for asset in selected_assets:
+    fig.add_trace(go.Scatter(
+        x=df_normalized.index,
+        y=df_normalized[asset],
+        name=f"Actif: {asset} (Norm.)",
+        line=dict(dash='dot', width=1.5)
+    ))
+
+# Courbe de la performance du portefeuille (mise en évidence)
+fig.add_trace(go.Scatter(
+    x=portfolio_value.index,
+    y=portfolio_value,
+    name="Valeur du Portefeuille",
+    line=dict(color='darkred', width=3),
+    yaxis='y1' # Utiliser un seul axe Y pour la comparaison
+))
+
+fig.update_layout(
+    height=550,
+    xaxis_title="Date",
+    yaxis_title="Valeur (€)",
+    hovermode='x unified',
+    legend=dict(orientation="h", yanchor="bottom", y=1.02, xanchor="right", x=1),
+    plot_bgcolor='white'
+)
+
+st.plotly_chart(fig, use_container_width=True)
