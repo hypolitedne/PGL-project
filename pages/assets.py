@@ -1,7 +1,18 @@
 import streamlit as st
 import pandas as pd
+import numpy as np
+import plotly.graph_objects as go
+from datetime import datetime, timedelta
 
-st.title("Single Asset Analysis")
+# Configuration de la page
+st.set_page_config(
+    page_title="Quant A - Single Asset Analysis",
+    layout="wide"
+)
+
+# Titre principal
+st.title("Quant A - Single Asset Analysis Module")
+st.markdown("---")
 
 
 # Place the button next to the input using columns
