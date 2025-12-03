@@ -348,3 +348,40 @@ with col2:
         hide_index=True,
         use_container_width=True
     )
+
+# ========================
+# COMPARAISON DES STRATÉGIES
+# ========================
+
+st.markdown("---")
+st.subheader("⚖️ Comparaison des Stratégies")
+
+# Calcul des métriques pour les deux stratégies
+bh_metrics = calculate_metrics(buy_hold_portfolio)
+mom_metrics = calculate_metrics(momentum_portfolio)
+
+comparison_data = {
+    "Stratégie": ["Buy and Hold", "Momentum"],
+    "Rendement Total": [
+        f"{bh_metrics['total_return']:.2f}%",
+        f"{mom_metrics['total_return']:.2f}%"
+    ],
+    "Sharpe Ratio": [
+        f"{bh_metrics['sharpe_ratio']:.2f}",
+        f"{mom_metrics['sharpe_ratio']:.2f}"
+    ],
+    "Max Drawdown": [
+        f"{bh_metrics['max_drawdown']:.2f}%",
+        f"{mom_metrics['max_drawdown']:.2f}%"
+    ],
+    "Volatilité": [
+        f"{bh_metrics['volatility']:.2f}%",
+        f"{mom_metrics['volatility']:.2f}%"
+    ]
+}
+
+st.dataframe(
+    pd.DataFrame(comparison_data),
+    hide_index=True,
+    use_container_width=True
+)
