@@ -1,8 +1,7 @@
 import streamlit as st
 import pandas as pd
 import numpy as np
-import plotly.graph_objects as go
-from datetime import datetime, timedelta
+from datetime import datetime
 
 # Configuration de la page
 st.set_page_config(
@@ -64,27 +63,32 @@ period_days = {
 
 
 
-"""
-# Place the button next to the input using columns
-col1, col2 = st.columns([3,1])
-with col1:
-    ticker_input = st.text_input("Enter equity ticker:", "APPL", key="ticker_input")
-with col2:
-    show_data = st.button("Show Data")
+# Sélection de la stratégie
+st.sidebar.markdown("---")
+st.sidebar.subheader("Stratégie de Trading")
 
-# Fixed DataFrame for demonstration
-sample_data = {
-    "Ticker": [ticker_input],
-    "Current Price": [123.45],
-    "Volatility": [0.18],
-    "Sharpe (Month)": [1.42],
-    "Sharpe (Week)": [0.88],
-    "Return 7d (%)": [2.3]
-}
-df = pd.DataFrame(sample_data)
+strategy = st.sidebar.selectbox(
+    "Choisir une stratégie",
+    ["Buy and Hold", "Momentum"]
+)
 
-# Display DataFrame on button click
-if show_data and ticker_input:
-    st.dataframe(df)
+# Paramètres de la stratégie Momentum
+if strategy == "Momentum":
+    lookback_period = st.sidebar.slider(
+        "Période de lookback (jours)",
+        min_value=5,
+        max_value=50,
+        value=20,
+        step=5
+    )
+else:
+    lookback_period = 20
 
-"""
+# Capital initial
+initial_capital = st.sidebar.number_input(
+    "Capital initial (€)",
+    min_value=1000,
+    max_value=1000000,
+    value=10000,
+    step=1000
+)
