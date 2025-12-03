@@ -36,6 +36,35 @@ def generate_test_data(days=252):
 # Cela va nous servir pour la phase de déceloppement du streamlit pour tester les visuels sans avoir connecter notre app à une API
 
 
+# ========================
+# SIDEBAR - CONTRÔLES
+# ========================
+
+st.sidebar.header("⚙️ Paramètres")
+
+# Sélection de l'actif
+asset = st.sidebar.selectbox(
+    "Actif à analyser",
+    ["ENGI.PA (Engie)", "BNP.PA (BNP Paribas)", "EUR/USD"]
+)
+
+# Période d'analyse
+period = st.sidebar.selectbox(
+    "Période d'analyse",
+    ["1 mois (30 jours)", "3 mois (90 jours)", "6 mois (180 jours)", "1 an (252 jours)"],
+    index=3
+)
+
+period_days = {
+    "1 mois (30 jours)": 30,
+    "3 mois (90 jours)": 90,
+    "6 mois (180 jours)": 180,
+    "1 an (252 jours)": 252
+}[period]
+
+
+
+"""
 # Place the button next to the input using columns
 col1, col2 = st.columns([3,1])
 with col1:
@@ -58,3 +87,4 @@ df = pd.DataFrame(sample_data)
 if show_data and ticker_input:
     st.dataframe(df)
 
+"""
