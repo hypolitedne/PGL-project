@@ -235,7 +235,7 @@ with col1:
     )
 
 # Métriques de la stratégie
-strategy_metrics = calculate_metrics(active_portfolio)
+strategy_metrics = calculate_metrics(active_portfolio, df['price'])
 
 with col2:
     st.metric(
@@ -401,8 +401,8 @@ st.markdown("---")
 st.subheader("⚖️ Comparaison des Stratégies")
 
 # Calcul des métriques pour les deux stratégies
-bh_metrics = calculate_metrics(buy_hold_portfolio)
-mom_metrics = calculate_metrics(momentum_portfolio)
+bh_metrics = calculate_metrics(buy_hold_portfolio, df['price'])
+mom_metrics = calculate_metrics(momentum_portfolio, df['price'])
 
 comparison_data = {
     "Stratégie": ["Buy and Hold", "Momentum"],
