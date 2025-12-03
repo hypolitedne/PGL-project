@@ -170,3 +170,47 @@ df_prices = generate_multi_asset_test_data(selected_assets, days=period_days)
 # Calcul de la valeur du portefeuille
 portfolio_value = calculate_portfolio_value(df_prices, weights, initial_capital)
 portfolio_metrics = calculate_portfolio_metrics(portfolio_value)
+
+# ========================
+# MÉTRIQUES EN HAUT
+# ========================
+
+st.subheader("📊 Métriques Clés du Portefeuille")
+col1, col2, col3, col4, col5 = st.columns(5)
+
+# Valeur actuelle du portefeuille
+with col1:
+    st.metric(
+        label="Capital Final",
+        value=f"€{portfolio_value.iloc[-1]:,.2f}",
+        delta=f"{(portfolio_value.iloc[-1] / portfolio_value.iloc[0] - 1)*100:+.2f}%"
+    )
+
+# Métriques de la stratégie
+with col2:
+    st.metric(
+        label="Rendement Total",
+        value=f"{portfolio_metrics['total_return']:.2f}%",
+    )
+
+with col3:
+    st.metric(
+        label="Sharpe Ratio",
+        value=f"{portfolio_metrics['sharpe_ratio']:.2f}"
+    )
+
+with col4:
+    st.metric(
+        label="Volatilité",
+        value=f"{portfolio_metrics['volatility']:.2f}%"
+    )
+
+with col5:
+    st.metric(
+        label="Max Drawdown",
+        value=f"{portfolio_metrics['max_drawdown']:.2f}%",
+        delta=f"{portfolio_metrics['max_drawdown']:.2f}%",
+        delta_color="inverse"
+    )
+
+st.markdown("---")
