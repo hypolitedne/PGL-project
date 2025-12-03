@@ -1,25 +1,16 @@
 import streamlit as st
 import pandas as pd
+import numpy as np
+from datetime import datetime
+import plotly.graph_objects as go
+import plotly.express as px # Utilisé pour la matrice de corrélation
 
-st.title("Porfolio managing tool")
-st.header("From Romain and Hypolite")
+# Configuration de la page
+st.set_page_config(
+    page_title="Quant B - Multi-Asset Portfolio Analysis",
+    layout="wide"
+)
 
-df_portfolio = pd.DataFrame({
-    "valuation": [1000],
-    "Sharpe ratio": [2.8],
-    "volatility": [18]
-})
-
-st.dataframe(df_portfolio)
-
-past_date = st.slider("years of data", 0, 10)
-clicked = st.button("See returns")
-
-if clicked:
-    st.write(f"Hello , in the futur here a graph of the {past_date} last years of the porfolio")
-    df_returns = pd.DataFrame({
-        "portfolio" : [999,995,990,998,1000],
-        "asset1" : [500, 500, 490, 499, 498],
-        "asset2" : [499, 495, 500, 499, 502]
-    })
-    st.line_chart(df_returns)
+# Titre principal
+st.title("Quant B - Multi-Asset Portfolio Module")
+st.markdown("---")
