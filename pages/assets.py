@@ -14,6 +14,27 @@ st.set_page_config(
 st.title("Quant A - Single Asset Analysis Module")
 st.markdown("---")
 
+# ========================
+# DONNÉES DE TEST
+# ========================
+
+def generate_test_data(days=252):
+    """Génère des données de test pour un actif"""
+    dates = pd.date_range(end=datetime.now(), periods=days, freq='D')
+    
+    # Prix de l'actif (simulation d'une action avec tendance + bruit)
+    np.random.seed(42)
+    returns = np.random.normal(0.0005, 0.02, days)
+    prices = 100 * np.exp(np.cumsum(returns))
+    
+    return pd.DataFrame({
+        'date': dates,
+        'price': prices
+    })
+
+# Cette fonction permet de générer de la data aleatoirement 
+# Cela va nous servir pour la phase de déceloppement du streamlit pour tester les visuels sans avoir connecter notre app à une API
+
 
 # Place the button next to the input using columns
 col1, col2 = st.columns([3,1])
