@@ -72,6 +72,32 @@ def calculate_momentum_strategy(df, lookback=20, initial_capital=10000):
 
 # Fonction pour calculer la valeur du portfolio (de 1 actif) avec une strategie momentum
 
+def calculate_metrics(returns):
+    """Calcule les métriques de performance"""
+    total_return = (returns.iloc[-1] / returns.iloc[0] - 1) * 100
+    
+    # Sharpe Ratio (annualisé, assuming daily data)
+    mean_return = returns.pct_change().mean()
+    std_return = returns.pct_change().std()
+    sharpe_ratio = (mean_return / std_return) * np.sqrt(252) if std_return != 0 else 0
+    
+    # Max Drawdown
+    cummax = returns.cummax()
+    drawdown = (returns - cummax) / cummax
+    max_drawdown = drawdown.min() * 100
+    
+    # Volatilité annualisée
+    volatility = returns.pct_change().std() * np.sqrt(252) * 100
+    
+    return {
+        'total_return': total_return,
+        'sharpe_ratio': sharpe_ratio,
+        'max_drawdown': max_drawdown,
+        'volatility': volatility
+    }
+
+# Fonction pour calculer les differentes metriques de performance comme le rendement, le sharp ration, la vol ...
+
 # ========================
 # SIDEBAR - CONTRÔLES
 # ========================
@@ -135,3 +161,62 @@ initial_capital = st.sidebar.number_input(
 # ========================
 
 df = generate_test_data(days=period_days)
+
+# Calcul des stratégies
+buy_hold_portfolio = calculate_buy_and_hold(df, initial_capital)
+momentum_portfolio = calculate_momentum_strategy(df, lookback_period, initial_capital)
+
+# Sélection de la stratégie active
+if strategy == "Buy and Hold":
+    active_portfolio = buy_hold_portfolio
+else:
+    active_portfolio = momentum_portfolio
+
+# ========================
+# MÉTRIQUES EN HAUT
+# ========================
+
+col1, col2, col3, col4, col5 = st.columns(5)
+
+# Prix actuel
+current_price = df['price'].iloc[-1]
+price_change = ((df['price'].iloc[-1] / df['price'].iloc[0]) - 1) * 100
+
+with col1:
+    st.metric(
+        label="Prix Actuel",
+        value=f"€{current_price:.2f}",
+        delta=f"{price_change:+.2f}%"
+    )
+
+# Métriques de la stratégie
+strategy_metrics = calculate_metrics(active_portfolio)
+
+with col2:
+    st.metric(
+        label="Rendement Total",
+        value=f"{strategy_metrics['total_return']:.2f}%",
+        delta=f"{strategy_metrics['total_return']:.2f}%"
+    )
+
+with col3:
+    st.metric(
+        label="Sharpe Ratio",
+        value=f"{strategy_metrics['sharpe_ratio']:.2f}"
+    )
+
+with col4:
+    st.metric(
+        label="Max Drawdown",
+        value=f"{strategy_metrics['max_drawdown']:.2f}%",
+        delta=f"{strategy_metrics['max_drawdown']:.2f}%",
+        delta_color="inverse"
+    )
+
+with col5:
+    st.metric(
+        label="Volatilité",
+        value=f"{strategy_metrics['volatility']:.2f}%"
+    )
+
+st.markdown("---")
