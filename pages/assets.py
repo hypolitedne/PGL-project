@@ -7,11 +7,13 @@ import plotly.graph_objects as go
 # Configuration de la page
 st.set_page_config(
     page_title="Quant A - Single Asset Analysis",
-    layout="wide"
+    page_icon="📈",
+    layout="wide",
+    initial_sidebar_state="expanded"
 )
 
 # Titre principal
-st.title("Quant A - Single Asset Analysis Module")
+st.title("📈 Quant A - Single Asset Analysis Module")
 st.markdown("---")
 
 # ========================
