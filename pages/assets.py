@@ -2,6 +2,7 @@ import streamlit as st
 import pandas as pd
 import numpy as np
 from datetime import datetime
+import plotly.graph_objects as go
 
 # Configuration de la page
 st.set_page_config(
@@ -220,3 +221,65 @@ with col5:
     )
 
 st.markdown("---")
+
+
+# ========================
+# GRAPHIQUE PRINCIPAL
+# ========================
+
+st.subheader(f"📊 Évolution de {asset} et Performance de la Stratégie")
+
+# Normalisation pour avoir deux axes Y
+fig = go.Figure()
+
+# Prix de l'actif (axe Y gauche)
+fig.add_trace(go.Scatter(
+    x=df['date'],
+    y=df['price'],
+    name="Prix de l'actif",
+    line=dict(color='#1f77b4', width=2),
+    yaxis='y1'
+))
+
+# Performance de la stratégie (axe Y droit)
+fig.add_trace(go.Scatter(
+    x=df['date'],
+    y=active_portfolio,
+    name=f"Stratégie: {strategy}",
+    line=dict(color='#ff7f0e', width=2),
+    yaxis='y2'
+))
+
+# Configuration du layout avec deux axes Y
+fig.update_layout(
+    height=500,
+    xaxis=dict(
+        title="Date",
+        showgrid=True,
+        gridcolor='rgba(128,128,128,0.2)'
+    ),
+    yaxis=dict(
+        title=dict(text="Prix de l'actif (€)", font=dict(color='#1f77b4')),
+        tickfont=dict(color='#1f77b4'),
+        showgrid=True,
+        gridcolor='rgba(128,128,128,0.2)'
+    ),
+    yaxis2=dict(
+        title=dict(text="Valeur du Portefeuille (€)", font=dict(color='#ff7f0e')),
+        tickfont=dict(color='#ff7f0e'),
+        overlaying='y',
+        side='right',
+        showgrid=False
+    ),
+    hovermode='x unified',
+    legend=dict(
+        orientation="h",
+        yanchor="bottom",
+        y=1.02,
+        xanchor="right",
+        x=1
+    ),
+    plot_bgcolor='white'
+)
+
+st.plotly_chart(fig, use_container_width=True)
