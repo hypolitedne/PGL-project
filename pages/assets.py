@@ -227,7 +227,7 @@ st.markdown("---")
 # GRAPHIQUE PRINCIPAL
 # ========================
 
-st.subheader(f"📊 Évolution de {asset} et Performance de la Stratégie")
+st.subheader(f"Évolution de {asset} et Performance de la Stratégie")
 
 # Normalisation pour avoir deux axes Y
 fig = go.Figure()
@@ -283,3 +283,68 @@ fig.update_layout(
 )
 
 st.plotly_chart(fig, use_container_width=True)
+
+# ========================
+# ANALYSE DÉTAILLÉE
+# ========================
+
+st.markdown("---")
+st.subheader("📋 Analyse Détaillée")
+
+col1, col2 = st.columns(2)
+
+with col1:
+    st.markdown("### 📊 Statistiques de l'Actif")
+    
+    stats_data = {
+        "Métrique": [
+            "Prix d'ouverture",
+            "Prix de clôture",
+            "Plus haut",
+            "Plus bas",
+            "Rendement total",
+            "Volatilité annualisée"
+        ],
+        "Valeur": [
+            f"€{df['price'].iloc[0]:.2f}",
+            f"€{df['price'].iloc[-1]:.2f}",
+            f"€{df['price'].max():.2f}",
+            f"€{df['price'].min():.2f}",
+            f"{price_change:.2f}%",
+            f"{df['price'].pct_change().std() * np.sqrt(252) * 100:.2f}%"
+        ]
+    }
+    
+    st.dataframe(
+        pd.DataFrame(stats_data),
+        hide_index=True,
+        use_container_width=True
+    )
+
+with col2:
+    st.markdown("### 💼 Performance de la Stratégie")
+    
+    strategy_data = {
+        "Métrique": [
+            "Capital initial",
+            "Capital final",
+            "Rendement total",
+            "Sharpe Ratio",
+            "Max Drawdown",
+            "Volatilité"
+        ],
+        "Valeur": [
+            f"€{initial_capital:,.2f}",
+            f"€{active_portfolio.iloc[-1]:,.2f}",
+            f"{strategy_metrics['total_return']:.2f}%",
+            f"{strategy_metrics['sharpe_ratio']:.2f}",
+            f"{strategy_metrics['max_drawdown']:.2f}%",
+            f"{strategy_metrics['volatility']:.2f}%"
+        ]
+    }
+    
+    st.dataframe(
+        pd.DataFrame(strategy_data),
+        hide_index=True,
+        use_container_width=True
+    )
