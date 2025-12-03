@@ -255,3 +255,63 @@ fig.update_layout(
 )
 
 st.plotly_chart(fig, use_container_width=True)
+
+
+# ========================
+# ANALYSE DÉTAILLÉE DU PORTEFEUILLE
+# ========================
+
+st.markdown("---")
+st.subheader("📋 Analyse Détaillée")
+
+col_a, col_b = st.columns(2)
+
+with col_a:
+    st.markdown("### 🎲 Matrice de Corrélation")
+    # Calcul de la matrice de corrélation
+    correlation_matrix = df_prices.pct_change().corr()
+    
+    # Affichage avec Plotly Heatmap pour une meilleure visualisation
+    fig_corr = px.imshow(
+        correlation_matrix,
+        text_auto=".2f",
+        aspect="auto",
+        color_continuous_scale='RdBu_r'
+    )
+    fig_corr.update_layout(height=400, margin=dict(t=20, b=20, l=20, r=20))
+    st.plotly_chart(fig_corr, use_container_width=True)
+
+with col_b:
+    st.markdown("### 💼 Statistiques du Portefeuille")
+    
+    # Calcul des rendements individuels annualisés
+    annualized_returns = (df_prices.iloc[-1] / df_prices.iloc[0])**(252/period_days) - 1
+    
+    # Création du DataFrame d'analyse
+    analysis_df = pd.DataFrame({
+        'Actif': selected_assets,
+        'Poids': [f'{w*100:.2f}%' for w in weights],
+        'Rendement Annuel Est.': [f'{r*100:.2f}%' for r in annualized_returns],
+        'Volatilité Annuelle': [
+            f'{df_prices[a].pct_change().std() * np.sqrt(252) * 100:.2f}%' 
+            for a in selected_assets
+        ]
+    }).set_index('Actif')
+
+    st.dataframe(
+        analysis_df,
+        use_container_width=True
+    )
+    
+    # Calcul de l'effet de diversification (exemple simple)
+    # Volatilité du portefeuille
+    daily_returns = df_prices.pct_change().dropna()
+    port_vol = daily_returns.dot(weights).std() * np.sqrt(252)
+    # Volatilité pondérée des actifs (non diversifiée)
+    weighted_vols = daily_returns.std() * weights * np.sqrt(252)
+    weighted_avg_vol = weighted_vols.sum()
+    
+    st.markdown("#### 🔗 Effet de Diversification")
+    st.markdown(f"* **Volatilité Moyenne Pondérée (Non Diversifiée):** `{weighted_avg_vol*100:.2f}%`")
+    st.markdown(f"* **Volatilité du Portefeuille (Réelle):** `{port_vol*100:.2f}%`")
+    st.markdown(f"**Gain de Volatilité (Diversification):** `{(weighted_avg_vol - port_vol)*100:.2f}%`")
