@@ -4,6 +4,37 @@ import numpy as np
 from datetime import datetime
 import plotly.graph_objects as go
 import plotly.express as px # Utilisé pour la matrice de corrélation
+from streamlit_autorefresh import st_autorefresh
+
+# Refresh toutes les 5 minutes (300 000 millisecondes)
+st_autorefresh(interval=300000, key="datarefresh")
+
+# Initialisation de l'API
+fetcher = FinnhubFetcher(api_key=st.secrets["FINNHUB_API_KEY"])
+
+class PortfolioManager:
+    def __init__(self, assets, weights, data_fetcher):
+        self.assets = assets
+        self.weights = weights
+        self.fetcher = data_fetcher
+        self.data = pd.DataFrame()
+
+    def load_data(self):
+        """Charge les données réelles pour tous les actifs"""
+        temp_data = {}
+        for asset in self.assets:
+            df = self.fetcher.get_historical_data(asset)
+            if not df.empty:
+                temp_data[asset] = df.set_index('date')['price']
+        self.data = pd.DataFrame(temp_data).dropna()
+
+    def get_portfolio_performance(self, initial_capital):
+        """Calcule la valeur du portefeuille dans le temps"""
+        returns = self.data.pct_change().dropna()
+        # Calcul des rendements cumulés du portefeuille
+        portfolio_returns = (returns * self.weights).sum(axis=1)
+        portfolio_value = (1 + portfolio_returns).cumprod() * initial_capital
+        return portfolio_value
 
 # Configuration de la page
 st.set_page_config(
