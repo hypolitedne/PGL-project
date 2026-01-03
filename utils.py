@@ -1,34 +1,36 @@
-import requests
+import streamlit as st
 import pandas as pd
-import time
+import yfinance as yf
 
-class FinnhubFetcher:
+class FinnhubFetcher: # On garde le nom pour ne pas casser ton code ailleurs
     def __init__(self, api_key):
         self.api_key = api_key
-        self.base_url = "https://finnhub.io/api/v1"
 
-    def get_quote(self, symbol):
-        """Récupère le prix actuel (Real-time)"""
-        url = f"{self.base_url}/quote?symbol={symbol}&token={self.api_key}"
-        response = requests.get(url)
-        if response.status_code == 200:
-            return response.json()
-        else:
-            st.error(f"Erreur API pour {symbol}")
-            return None
-
-    def get_historical_data(self, symbol, resolution='D', days=30):
-        """Récupère l'historique pour les graphiques et calculs"""
-        end = int(time.time())
-        start = end - (days * 24 * 3600)
-        url = f"{self.base_url}/stock/candle?symbol={symbol}&resolution={resolution}&from={start}&to={end}&token={self.api_key}"
-        
-        response = requests.get(url)
-        if response.status_code == 200 and response.json().get('s') == 'ok':
-            data = response.json()
-            df = pd.DataFrame({
-                'date': pd.to_datetime(data['t'], unit='s'),
-                'price': data['c']
-            })
-            return df
+    def get_historical_data(self, symbol, days=252):
+        """Récupère l'historique via Yahoo Finance (Gratuit et Illimité)"""
+        try:
+            # Conversion des tickers pour Yahoo Finance
+            # Finnhub "FX:EURUSD" -> Yahoo "EURUSD=X"
+            # Finnhub "BINANCE:BTCUSDT" -> Yahoo "BTC-USD"
+            ticker_map = {
+                "FX:EURUSD": "EURUSD=X",
+                "BINANCE:BTCUSDT": "BTC-USD",
+                "BINANCE:ETHUSDT": "ETH-USD"
+            }
+            yf_symbol = ticker_map.get(symbol, symbol)
+            
+            # Téléchargement
+            df = yf.download(yf_symbol, period=f"{days}d", interval="1d", progress=False)
+            
+            if not df.empty:
+                # Nettoyage pour ton PortfolioManager
+                df = df[['Close']].reset_index()
+                df.columns = ['date', 'price']
+                # Suppression des fuseaux horaires pour éviter les erreurs de calcul
+                df['date'] = df['date'].dt.tz_localize(None)
+                return df
+            else:
+                st.warning(f"Aucune donnée trouvée pour {yf_symbol}")
+        except Exception as e:
+            st.error(f"Erreur lors de la récupération de {symbol}: {e}")
         return pd.DataFrame()

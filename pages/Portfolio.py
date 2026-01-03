@@ -76,7 +76,7 @@ api_key = st.secrets["FINNHUB_API_KEY"]
 fetcher = FinnhubFetcher(api_key)
 
 st.sidebar.header("⚙️ Configuration")
-available_tickers = ["AAPL", "MSFT", "GOOGL", "AMZN", "TSLA", "EUR/USD", "BTC/USD"]
+available_tickers = ["AAPL", "MSFT", "GOOGL", "AMZN", "TSLA", "FX:EURUSD", "BINANCE:BTCUSDT", "BINANCE:ETHUSDT"]
 selected_assets = st.sidebar.multiselect(
     "Actifs (min 3)", 
     options=available_tickers, 
@@ -104,6 +104,8 @@ port_manager = PortfolioManager(selected_assets, weights, fetcher)
 
 with st.spinner('Chargement des données Finnhub...'):
     port_manager.load_data()
+    st.write("Debug - Liste des actifs chargés :", port_manager.data.columns.tolist())
+    st.write("Debug - Aperçu des données :", port_manager.data.head())
 
 if not port_manager.data.empty:
     # Calculs de base
