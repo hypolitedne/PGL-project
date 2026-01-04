@@ -14,6 +14,7 @@ st.set_page_config(
 
 # Titre principal
 st.title("📈 Quant A - Single Asset Analysis Module")
+
 st.markdown("---")
 
 # ========================
@@ -130,6 +131,7 @@ def calculate_drawdown_series(portfolio_values):
     cummax = portfolio_values.cummax()
     drawdown = (portfolio_values - cummax) / cummax * 100
     return drawdown
+
 
 # Fonction pour calculer les differentes metriques de performance comme le rendement, le sharp ration, la vol ...
 
