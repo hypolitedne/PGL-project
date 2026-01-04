@@ -15,7 +15,11 @@ class FinnhubFetcher: # On garde le nom pour ne pas casser ton code ailleurs
             ticker_map = {
                 "FX:EURUSD": "EURUSD=X",
                 "BINANCE:BTCUSDT": "BTC-USD",
-                "BINANCE:ETHUSDT": "ETH-USD"
+                "BINANCE:ETHUSDT": "ETH-USD",
+                "GC=F": "GC=F",        # Or
+                "MC.PA": "MC.PA",      # LVMH
+                "OR.PA": "OR.PA",      # L'Oréal
+                "NVDA": "NVDA"         # Nvidia
             }
             yf_symbol = ticker_map.get(symbol, symbol)
             
