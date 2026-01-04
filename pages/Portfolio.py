@@ -108,7 +108,7 @@ available_tickers = [
 selected_assets = st.sidebar.multiselect(
     "Actifs du portefeuille (min 3)",
     options=available_tickers,
-    default=["AAPL", "MSFT", "GOOGL"]
+    default=["AAPL", "MSFT", "NVDA"]
 )
 
 if len(selected_assets) < 3:
