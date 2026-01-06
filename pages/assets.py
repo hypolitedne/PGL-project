@@ -23,23 +23,23 @@ st.title("📈 Quant A - Single Asset Analysis Module")
 st.markdown("---")
 
 # ========================
-# INITIALISATION API
+# API INITIALIZATION
 # ========================
 
 api_key = st.secrets["FINNHUB_API_KEY"]
 fetcher = FinnhubFetcher(api_key)
 
 # ========================
-# STRATÉGIES
+# STRATEGIES
 # ========================
 
 def strategy_buy_and_hold(prices, initial_capital):
-    """Stratégie Buy and Hold"""
+    """Buy and Hold strategy"""
     shares = initial_capital / prices.iloc[0]
     return shares * prices
 
 def strategy_momentum(prices, lookback, initial_capital):
-    """Stratégie Momentum"""
+    """Momentum strategy"""
     ma = prices.rolling(window=lookback).mean()
     signal = (prices > ma).astype(int)
     
@@ -60,11 +60,11 @@ def strategy_momentum(prices, lookback, initial_capital):
     return pd.Series(portfolio_value, index=prices.index)
 
 # ========================
-# MÉTRIQUES
+# METRICS
 # ========================
 
 def calculate_metrics(portfolio_values):
-    """Calcule les métriques de performance"""
+    """Calculate performance metrics"""
     returns = portfolio_values.pct_change().dropna()
     
     total_return = (portfolio_values.iloc[-1] / portfolio_values.iloc[0] - 1) * 100
@@ -88,11 +88,11 @@ def calculate_metrics(portfolio_values):
 # ========================
 
 def find_best_arima(prices, max_p=3, max_q=3):
-    """Trouve les meilleurs paramètres ARIMA par grid search"""
+    """Find the best ARIMA parameters using grid search"""
     best_aic = np.inf
     best_order = (1, 1, 1)
     
-    # Test des combinaisons classiques
+    # Test standard combinations
     combinations = [
         (1, 1, 1), (1, 1, 0), (0, 1, 1),
         (2, 1, 1), (1, 1, 2), (2, 1, 2),
@@ -117,44 +117,45 @@ def find_best_arima(prices, max_p=3, max_q=3):
 
 st.sidebar.header("⚙️ Configuration")
 
-# Sélection de l'actif
+# Asset selection
 available_assets = {
-    "Actions": ["AAPL", "MSFT", "GOOGL", "TSLA"],
+    "Stocks": ["AAPL", "MSFT", "GOOGL", "TSLA"],
     "Forex": ["FX:EURUSD"],
     "Crypto": ["BINANCE:BTCUSDT"]
 }
 
-asset_type = st.sidebar.selectbox("Type d'actif", list(available_assets.keys()))
-asset = st.sidebar.selectbox("Actif", available_assets[asset_type])
+asset_type = st.sidebar.selectbox("Asset Type", list(available_assets.keys()))
+asset = st.sidebar.selectbox("Asset", available_assets[asset_type])
 
-# Période
+# Period
 period_map = {
-    "1 mois": 30,
-    "3 mois": 90,
-    "6 mois": 180,
-    "1 an": 252
+    "1 month": 30,
+    "3 months": 90,
+    "6 months": 180,
+    "1 year": 252,
+    "2 years": 504
 }
-period = st.sidebar.selectbox("Période", list(period_map.keys()), index=3)
+period = st.sidebar.selectbox("Period", list(period_map.keys()), index=3)
 period_days = period_map[period]
 
 st.sidebar.markdown("---")
-st.sidebar.subheader("💹 Stratégie")
+st.sidebar.subheader("💹 Strategy")
 
-# Stratégie
+# Strategy
 strategy = st.sidebar.selectbox(
-    "Choisir une stratégie",
+    "Choose a strategy",
     ["Buy and Hold", "Momentum"]
 )
 
-# Paramètres Momentum
+# Momentum parameters
 if strategy == "Momentum":
-    lookback = st.sidebar.slider("Période lookback (jours)", 5, 50, 20, 5)
+    lookback = st.sidebar.slider("Lookback period (days)", 5, 50, 20, 5)
 else:
     lookback = 20
 
-# Capital initial
+# Initial capital
 initial_capital = st.sidebar.number_input(
-    "Capital initial (€)",
+    "Initial Capital (€)",
     min_value=1000,
     max_value=1000000,
     value=10000,
@@ -162,36 +163,36 @@ initial_capital = st.sidebar.number_input(
 )
 
 # ========================
-# CHARGEMENT DES DONNÉES
+# DATA LOADING
 # ========================
 
-with st.spinner(f'📡 Chargement de {asset}...'):
+with st.spinner(f'📡 Loading {asset}...'):
     df = fetcher.get_historical_data(asset, days=period_days)
 
 if df.empty:
-    st.error(f"❌ Impossible de charger {asset}")
+    st.error(f"❌ Unable to load {asset}")
     st.stop()
 
 df['date'] = pd.to_datetime(df['date'])
 prices = df.set_index('date')['price']
 
 # ========================
-# CALCUL DES STRATÉGIES
+# STRATEGY CALCULATIONS
 # ========================
 
-# Calcul des deux stratégies
+# Compute both strategies
 portfolio_bh = strategy_buy_and_hold(prices, initial_capital)
 portfolio_mom = strategy_momentum(prices, lookback, initial_capital)
 
-# Sélection de la stratégie active
+# Select active strategy
 active_portfolio = portfolio_mom if strategy == "Momentum" else portfolio_bh
 
-# Métriques
+# Metrics
 metrics = calculate_metrics(active_portfolio)
 price_change = ((prices.iloc[-1] / prices.iloc[0]) - 1) * 100
 
 # ========================
-# AFFICHAGE DES MÉTRIQUES
+# DISPLAY METRICS
 # ========================
 
 st.subheader("📊 Performance")
@@ -199,10 +200,10 @@ st.subheader("📊 Performance")
 col1, col2, col3, col4, col5 = st.columns(5)
 
 with col1:
-    st.metric("Prix Actuel", f"€{prices.iloc[-1]:.2f}", f"{price_change:+.2f}%")
+    st.metric("Current Price", f"€{prices.iloc[-1]:.2f}", f"{price_change:+.2f}%")
 
 with col2:
-    st.metric("Rendement Total", f"{metrics['total_return']:.2f}%")
+    st.metric("Total Return", f"{metrics['total_return']:.2f}%")
 
 with col3:
     st.metric("Sharpe Ratio", f"{metrics['sharpe_ratio']:.2f}")
@@ -211,49 +212,49 @@ with col4:
     st.metric("Max Drawdown", f"{metrics['max_drawdown']:.2f}%")
 
 with col5:
-    st.metric("Volatilité", f"{metrics['volatility']:.2f}%")
+    st.metric("Volatility", f"{metrics['volatility']:.2f}%")
 
 st.markdown("---")
 
 # ========================
-# GRAPHIQUE PRINCIPAL
+# MAIN CHART
 # ========================
 
-st.subheader(f"📈 {asset} - Stratégie: {strategy}")
+st.subheader(f"📈 {asset} - Strategy: {strategy}")
 
 fig = go.Figure()
 
-# Courbe 1: Prix de l'actif (axe Y gauche)
+# Curve 1: Asset price (left Y-axis)
 fig.add_trace(go.Scatter(
     x=prices.index,
     y=prices,
-    name="Prix de l'actif",
+    name="Asset Price",
     line=dict(color='#1f77b4', width=2),
     yaxis='y1'
 ))
 
-# Courbe 2: Valeur du portefeuille (axe Y droit)
+# Curve 2: Portfolio value (right Y-axis)
 fig.add_trace(go.Scatter(
     x=active_portfolio.index,
     y=active_portfolio,
-    name=f"Portefeuille ({strategy})",
+    name=f"Portfolio ({strategy})",
     line=dict(color='#ff7f0e', width=2),
     yaxis='y2'
 ))
 
-# Configuration avec 2 axes Y
+# Layout with 2 Y axes
 fig.update_layout(
     height=500,
     hovermode='x unified',
     xaxis=dict(title="Date", showgrid=True, gridcolor='rgba(128,128,128,0.2)'),
     yaxis=dict(
-        title=dict(text="Prix de l'actif (€)", font=dict(color='#1f77b4')),
+        title=dict(text="Asset Price (€)", font=dict(color='#1f77b4')),
         tickfont=dict(color='#1f77b4'),
         showgrid=True,
         gridcolor='rgba(128,128,128,0.2)'
     ),
     yaxis2=dict(
-        title=dict(text="Valeur du Portefeuille (€)", font=dict(color='#ff7f0e')),
+        title=dict(text="Portfolio Value (€)", font=dict(color='#ff7f0e')),
         tickfont=dict(color='#ff7f0e'),
         overlaying='y',
         side='right',
@@ -272,16 +273,16 @@ fig.update_layout(
 st.plotly_chart(fig, use_container_width=True)
 
 # ========================
-# COMPARAISON DES STRATÉGIES
+# STRATEGY COMPARISON
 # ========================
 
 st.markdown("---")
-st.subheader("⚖️ Comparaison des Stratégies")
+st.subheader("⚖️ Strategy Comparison")
 
 col1, col2 = st.columns(2)
 
 with col1:
-    # Graphique comparatif
+    # Comparison chart
     fig_comp = go.Figure()
     fig_comp.add_trace(go.Scatter(
         x=portfolio_bh.index,
@@ -296,9 +297,9 @@ with col1:
         line=dict(color='#ff7f0e', width=2)
     ))
     fig_comp.update_layout(
-        title="Évolution des Portefeuilles",
+        title="Portfolio Evolution",
         xaxis_title="Date",
-        yaxis_title="Valeur (€)",
+        yaxis_title="Value (€)",
         height=400,
         hovermode='x unified',
         plot_bgcolor='white'
@@ -306,12 +307,12 @@ with col1:
     st.plotly_chart(fig_comp, use_container_width=True)
 
 with col2:
-    # Tableau comparatif
+    # Comparison table
     metrics_bh = calculate_metrics(portfolio_bh)
     metrics_mom = calculate_metrics(portfolio_mom)
     
     comparison = pd.DataFrame({
-        "Métrique": ["Rendement Total", "Sharpe Ratio", "Max Drawdown", "Volatilité"],
+        "Metric": ["Total Return", "Sharpe Ratio", "Max Drawdown", "Volatility"],
         "Buy and Hold": [
             f"{metrics_bh['total_return']:.2f}%",
             f"{metrics_bh['sharpe_ratio']:.2f}",
@@ -326,14 +327,14 @@ with col2:
         ]
     })
     
-    st.markdown("### 📊 Métriques")
+    st.markdown("### 📊 Metrics")
     st.dataframe(comparison, hide_index=True, use_container_width=True)
     
-    # Statistiques de l'actif
-    st.markdown("### 📈 Statistiques de l'Actif")
+    # Asset statistics
+    st.markdown("### 📈 Asset Statistics")
     asset_stats = pd.DataFrame({
-        "Métrique": ["Prix d'ouverture", "Prix actuel", "Plus haut", "Plus bas"],
-        "Valeur": [
+        "Metric": ["Opening Price", "Current Price", "High", "Low"],
+        "Value": [
             f"€{prices.iloc[0]:.2f}",
             f"€{prices.iloc[-1]:.2f}",
             f"€{prices.max():.2f}",
@@ -342,87 +343,86 @@ with col2:
     })
     st.dataframe(asset_stats, hide_index=True, use_container_width=True)
 
-
 # ========================
-# BONUS : PRÉDICTION ARIMA
+# BONUS: ARIMA FORECAST
 # ========================
 
 st.markdown("---")
-st.subheader("🔮 Prédiction ARIMA (Bonus)")
+st.subheader("🔮 ARIMA Forecast (Bonus)")
 
 col1, col2 = st.columns([3, 1])
 
 with col2:
     st.markdown("#### ⚙️ Configuration")
     
-    # Mode Auto ou Manuel
+    # Auto or Manual mode
     arima_mode = st.radio(
         "Mode",
-        ["Auto (recommandé)", "Manuel"],
-        help="Auto trouve automatiquement les meilleurs paramètres"
+        ["Auto (recommended)", "Manual"],
+        help="Auto automatically finds the best parameters"
     )
     
-    if arima_mode == "Manuel":
+    if arima_mode == "Manual":
         p = st.slider("p", 0, 3, 1)
         d = st.slider("d", 0, 2, 1)
         q = st.slider("q", 0, 3, 1)
     
-    forecast_days = st.slider("Jours à prédire", 7, 60, 30, step=7)
-    run_arima = st.button("🚀 Prédire", type="primary", use_container_width=True)
+    forecast_days = st.slider("Days to forecast", 7, 60, 30, step=7)
+    run_arima = st.button("🚀 Forecast", type="primary", use_container_width=True)
 
 with col1:
     if run_arima:
-        with st.spinner('🔮 Calcul en cours...'):
+        with st.spinner('🔮 Calculating...'):
             try:
-                # Auto-ARIMA ou manuel
-                if arima_mode == "Auto (recommandé)":
-                    with st.spinner('🔍 Recherche des meilleurs paramètres...'):
+                # Auto-ARIMA or manual
+                if arima_mode == "Auto (recommended)":
+                    with st.spinner('🔍 Searching best parameters...'):
                         best_order, best_aic = find_best_arima(prices)
                         p, d, q = best_order
-                        st.success(f"✅ Meilleurs paramètres trouvés : ARIMA({p}, {d}, {q}) - AIC: {best_aic:.2f}")
+                        st.success(f"✅ Best parameters found: ARIMA({p}, {d}, {q}) - AIC: {best_aic:.2f}")
                 
-                # Entraîner le modèle
+                # Train model
                 model = ARIMA(prices, order=(p, d, q))
                 fitted_model = model.fit()
                 
-                # Prédictions
+                # Forecast
                 forecast = fitted_model.forecast(steps=forecast_days)
                 forecast_result = fitted_model.get_forecast(steps=forecast_days)
                 conf_int = forecast_result.conf_int()
                 
-                # Dates futures - Méthode la plus simple et compatible
+                # Future dates
                 last_date = prices.index[-1]
                 future_dates = pd.bdate_range(
                     start=last_date, 
                     periods=forecast_days + 1
                 )[1:]
                 
-                # Conversion en numpy arrays pour éviter les problèmes de Timestamp
+                # Convert to numpy arrays to avoid Timestamp issues
                 forecast_values = np.array(forecast)
                 conf_int_lower = np.array(conf_int.iloc[:, 0])
                 conf_int_upper = np.array(conf_int.iloc[:, 1])
                 prices_values = np.array(prices)
                 
-                # Graphique
+                # Plot
                 fig_pred = go.Figure()
                 
-                # Historique
+                # History
                 fig_pred.add_trace(go.Scatter(
                     x=prices.index,
                     y=prices_values,
-                    name="Historique",
+                    name="History",
                     line=dict(color='#1f77b4', width=2)
                 ))
                 
-                # Prédictions
+                # Forecast
                 fig_pred.add_trace(go.Scatter(
                     x=future_dates,
                     y=forecast_values,
-                    name="Prédiction",
+                    name="Forecast",
                     line=dict(color='#ff7f0e', width=2, dash='dash')
                 ))
                 
-                # Intervalle de confiance
+                # Confidence interval
                 fig_pred.add_trace(go.Scatter(
                     x=future_dates,
                     y=conf_int_upper,
@@ -440,10 +440,10 @@ with col1:
                     mode='lines',
                     line=dict(color='rgba(255,127,14,0.0)'),
                     fillcolor='rgba(255,127,14,0.2)',
-                    name='Intervalle 95%'
+                    name='95% Interval'
                 ))
                 
-                # Ligne verticale "Aujourd'hui" - utiliser add_shape au lieu de add_vline
+                # Vertical line "Today"
                 fig_pred.add_shape(
                     type="line",
                     x0=prices.index[-1],
@@ -458,15 +458,15 @@ with col1:
                     x=prices.index[-1],
                     y=1,
                     yref='paper',
-                    text="Aujourd'hui",
+                    text="Today",
                     showarrow=False,
                     yshift=10
                 )
                 
                 fig_pred.update_layout(
-                    title=f"Prévision ARIMA({p},{d},{q})",
+                    title=f"ARIMA({p},{d},{q}) Forecast",
                     xaxis_title="Date",
-                    yaxis_title="Prix (€)",
+                    yaxis_title="Price (€)",
                     height=450,
                     hovermode='x unified',
                     plot_bgcolor='white'
@@ -474,27 +474,27 @@ with col1:
                 
                 st.plotly_chart(fig_pred, use_container_width=True)
                 
-                # Métriques
+                # Metrics
                 col_a, col_b, col_c = st.columns(3)
                 
                 with col_a:
-                    st.metric("Modèle", f"ARIMA({p},{d},{q})")
+                    st.metric("Model", f"ARIMA({p},{d},{q})")
                 
                 with col_b:
                     pred_next = float(forecast_values[0])
-                    st.metric("Prix J+1", f"€{pred_next:.2f}")
+                    st.metric("Price Day+1", f"€{pred_next:.2f}")
                 
                 with col_c:
                     pred_last = float(forecast_values[-1])
                     current_price = float(prices.iloc[-1])
                     change = ((pred_last / current_price) - 1) * 100
-                    st.metric(f"Prix J+{forecast_days}", f"€{pred_last:.2f}", f"{change:+.2f}%")
+                    st.metric(f"Price Day+{forecast_days}", f"€{pred_last:.2f}", f"{change:+.2f}%")
                 
             except Exception as e:
-                st.error(f"❌ Erreur: {str(e)}")
-                st.info("💡 Essaye avec plus de données (période plus longue) ou le mode Auto")
+                st.error(f"❌ Error: {str(e)}")
+                st.info("💡 Try with more data (longer period) or Auto mode")
     else:
-        st.info("👆 Clique sur 'Prédire' pour lancer la prévision ARIMA")
+        st.info("👆 Click 'Forecast' to start ARIMA prediction")
 
 # ========================
 # FOOTER
