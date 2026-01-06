@@ -270,3 +270,74 @@ fig.update_layout(
 )
 
 st.plotly_chart(fig, use_container_width=True)
+
+# ========================
+# COMPARAISON DES STRATÉGIES
+# ========================
+
+st.markdown("---")
+st.subheader("⚖️ Comparaison des Stratégies")
+
+col1, col2 = st.columns(2)
+
+with col1:
+    # Graphique comparatif
+    fig_comp = go.Figure()
+    fig_comp.add_trace(go.Scatter(
+        x=portfolio_bh.index,
+        y=portfolio_bh,
+        name="Buy and Hold",
+        line=dict(color='#1f77b4', width=2)
+    ))
+    fig_comp.add_trace(go.Scatter(
+        x=portfolio_mom.index,
+        y=portfolio_mom,
+        name="Momentum",
+        line=dict(color='#ff7f0e', width=2)
+    ))
+    fig_comp.update_layout(
+        title="Évolution des Portefeuilles",
+        xaxis_title="Date",
+        yaxis_title="Valeur (€)",
+        height=400,
+        hovermode='x unified',
+        plot_bgcolor='white'
+    )
+    st.plotly_chart(fig_comp, use_container_width=True)
+
+with col2:
+    # Tableau comparatif
+    metrics_bh = calculate_metrics(portfolio_bh)
+    metrics_mom = calculate_metrics(portfolio_mom)
+    
+    comparison = pd.DataFrame({
+        "Métrique": ["Rendement Total", "Sharpe Ratio", "Max Drawdown", "Volatilité"],
+        "Buy and Hold": [
+            f"{metrics_bh['total_return']:.2f}%",
+            f"{metrics_bh['sharpe_ratio']:.2f}",
+            f"{metrics_bh['max_drawdown']:.2f}%",
+            f"{metrics_bh['volatility']:.2f}%"
+        ],
+        "Momentum": [
+            f"{metrics_mom['total_return']:.2f}%",
+            f"{metrics_mom['sharpe_ratio']:.2f}",
+            f"{metrics_mom['max_drawdown']:.2f}%",
+            f"{metrics_mom['volatility']:.2f}%"
+        ]
+    })
+    
+    st.markdown("### 📊 Métriques")
+    st.dataframe(comparison, hide_index=True, use_container_width=True)
+    
+    # Statistiques de l'actif
+    st.markdown("### 📈 Statistiques de l'Actif")
+    asset_stats = pd.DataFrame({
+        "Métrique": ["Prix d'ouverture", "Prix actuel", "Plus haut", "Plus bas"],
+        "Valeur": [
+            f"€{prices.iloc[0]:.2f}",
+            f"€{prices.iloc[-1]:.2f}",
+            f"€{prices.max():.2f}",
+            f"€{prices.min():.2f}"
+        ]
+    })
+    st.dataframe(asset_stats, hide_index=True, use_container_width=True)
