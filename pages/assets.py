@@ -110,3 +110,54 @@ def find_best_arima(prices, max_p=3, max_q=3):
             continue
     
     return best_order, best_aic
+
+# ========================
+# SIDEBAR
+# ========================
+
+st.sidebar.header("⚙️ Configuration")
+
+# Sélection de l'actif
+available_assets = {
+    "Actions": ["AAPL", "MSFT", "GOOGL", "TSLA"],
+    "Forex": ["FX:EURUSD"],
+    "Crypto": ["BINANCE:BTCUSDT"]
+}
+
+asset_type = st.sidebar.selectbox("Type d'actif", list(available_assets.keys()))
+asset = st.sidebar.selectbox("Actif", available_assets[asset_type])
+
+# Période
+period_map = {
+    "1 mois": 30,
+    "3 mois": 90,
+    "6 mois": 180,
+    "1 an": 252,
+    "2 ans": 504
+}
+period = st.sidebar.selectbox("Période", list(period_map.keys()), index=3)
+period_days = period_map[period]
+
+st.sidebar.markdown("---")
+st.sidebar.subheader("💹 Stratégie")
+
+# Stratégie
+strategy = st.sidebar.selectbox(
+    "Choisir une stratégie",
+    ["Buy and Hold", "Momentum"]
+)
+
+# Paramètres Momentum
+if strategy == "Momentum":
+    lookback = st.sidebar.slider("Période lookback (jours)", 5, 50, 20, 5)
+else:
+    lookback = 20
+
+# Capital initial
+initial_capital = st.sidebar.number_input(
+    "Capital initial (€)",
+    min_value=1000,
+    max_value=1000000,
+    value=10000,
+    step=1000
+)
