@@ -160,3 +160,32 @@ initial_capital = st.sidebar.number_input(
     value=10000,
     step=1000
 )
+
+# ========================
+# CHARGEMENT DES DONNÉES
+# ========================
+
+with st.spinner(f'📡 Chargement de {asset}...'):
+    df = fetcher.get_historical_data(asset, days=period_days)
+
+if df.empty:
+    st.error(f"❌ Impossible de charger {asset}")
+    st.stop()
+
+df['date'] = pd.to_datetime(df['date'])
+prices = df.set_index('date')['price']
+
+# ========================
+# CALCUL DES STRATÉGIES
+# ========================
+
+# Calcul des deux stratégies
+portfolio_bh = strategy_buy_and_hold(prices, initial_capital)
+portfolio_mom = strategy_momentum(prices, lookback, initial_capital)
+
+# Sélection de la stratégie active
+active_portfolio = portfolio_mom if strategy == "Momentum" else portfolio_bh
+
+# Métriques
+metrics = calculate_metrics(active_portfolio)
+price_change = ((prices.iloc[-1] / prices.iloc[0]) - 1) * 100
