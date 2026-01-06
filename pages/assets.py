@@ -341,3 +341,157 @@ with col2:
         ]
     })
     st.dataframe(asset_stats, hide_index=True, use_container_width=True)
+
+
+# ========================
+# BONUS : PRÉDICTION ARIMA
+# ========================
+
+st.markdown("---")
+st.subheader("🔮 Prédiction ARIMA (Bonus)")
+
+col1, col2 = st.columns([3, 1])
+
+with col2:
+    st.markdown("#### ⚙️ Configuration")
+    
+    # Mode Auto ou Manuel
+    arima_mode = st.radio(
+        "Mode",
+        ["Auto (recommandé)", "Manuel"],
+        help="Auto trouve automatiquement les meilleurs paramètres"
+    )
+    
+    if arima_mode == "Manuel":
+        p = st.slider("p", 0, 3, 1)
+        d = st.slider("d", 0, 2, 1)
+        q = st.slider("q", 0, 3, 1)
+    
+    forecast_days = st.slider("Jours à prédire", 7, 60, 30, step=7)
+    run_arima = st.button("🚀 Prédire", type="primary", use_container_width=True)
+
+with col1:
+    if run_arima:
+        with st.spinner('🔮 Calcul en cours...'):
+            try:
+                # Auto-ARIMA ou manuel
+                if arima_mode == "Auto (recommandé)":
+                    with st.spinner('🔍 Recherche des meilleurs paramètres...'):
+                        best_order, best_aic = find_best_arima(prices)
+                        p, d, q = best_order
+                        st.success(f"✅ Meilleurs paramètres trouvés : ARIMA({p}, {d}, {q}) - AIC: {best_aic:.2f}")
+                
+                # Entraîner le modèle
+                model = ARIMA(prices, order=(p, d, q))
+                fitted_model = model.fit()
+                
+                # Prédictions
+                forecast = fitted_model.forecast(steps=forecast_days)
+                forecast_result = fitted_model.get_forecast(steps=forecast_days)
+                conf_int = forecast_result.conf_int()
+                
+                # Dates futures - Méthode la plus simple et compatible
+                last_date = prices.index[-1]
+                future_dates = pd.bdate_range(
+                    start=last_date, 
+                    periods=forecast_days + 1
+                )[1:]
+                
+                # Conversion en numpy arrays pour éviter les problèmes de Timestamp
+                forecast_values = np.array(forecast)
+                conf_int_lower = np.array(conf_int.iloc[:, 0])
+                conf_int_upper = np.array(conf_int.iloc[:, 1])
+                prices_values = np.array(prices)
+                
+                # Graphique
+                fig_pred = go.Figure()
+                
+                # Historique
+                fig_pred.add_trace(go.Scatter(
+                    x=prices.index,
+                    y=prices_values,
+                    name="Historique",
+                    line=dict(color='#1f77b4', width=2)
+                ))
+                
+                # Prédictions
+                fig_pred.add_trace(go.Scatter(
+                    x=future_dates,
+                    y=forecast_values,
+                    name="Prédiction",
+                    line=dict(color='#ff7f0e', width=2, dash='dash')
+                ))
+                
+                # Intervalle de confiance
+                fig_pred.add_trace(go.Scatter(
+                    x=future_dates,
+                    y=conf_int_upper,
+                    fill=None,
+                    mode='lines',
+                    line=dict(color='rgba(255,127,14,0.0)'),
+                    showlegend=False,
+                    hoverinfo='skip'
+                ))
+                
+                fig_pred.add_trace(go.Scatter(
+                    x=future_dates,
+                    y=conf_int_lower,
+                    fill='tonexty',
+                    mode='lines',
+                    line=dict(color='rgba(255,127,14,0.0)'),
+                    fillcolor='rgba(255,127,14,0.2)',
+                    name='Intervalle 95%'
+                ))
+                
+                # Ligne verticale "Aujourd'hui" - utiliser add_shape au lieu de add_vline
+                fig_pred.add_shape(
+                    type="line",
+                    x0=prices.index[-1],
+                    y0=0,
+                    x1=prices.index[-1],
+                    y1=1,
+                    yref='paper',
+                    line=dict(color="gray", width=1, dash="dot")
+                )
+                
+                fig_pred.add_annotation(
+                    x=prices.index[-1],
+                    y=1,
+                    yref='paper',
+                    text="Aujourd'hui",
+                    showarrow=False,
+                    yshift=10
+                )
+                
+                fig_pred.update_layout(
+                    title=f"Prévision ARIMA({p},{d},{q})",
+                    xaxis_title="Date",
+                    yaxis_title="Prix (€)",
+                    height=450,
+                    hovermode='x unified',
+                    plot_bgcolor='white'
+                )
+                
+                st.plotly_chart(fig_pred, use_container_width=True)
+                
+                # Métriques
+                col_a, col_b, col_c = st.columns(3)
+                
+                with col_a:
+                    st.metric("Modèle", f"ARIMA({p},{d},{q})")
+                
+                with col_b:
+                    pred_next = float(forecast_values[0])
+                    st.metric("Prix J+1", f"€{pred_next:.2f}")
+                
+                with col_c:
+                    pred_last = float(forecast_values[-1])
+                    current_price = float(prices.iloc[-1])
+                    change = ((pred_last / current_price) - 1) * 100
+                    st.metric(f"Prix J+{forecast_days}", f"€{pred_last:.2f}", f"{change:+.2f}%")
+                
+            except Exception as e:
+                st.error(f"❌ Erreur: {str(e)}")
+                st.info("💡 Essaye avec plus de données (période plus longue) ou le mode Auto")
+    else:
+        st.info("👆 Clique sur 'Prédire' pour lancer la prévision ARIMA")
