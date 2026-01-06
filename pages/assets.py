@@ -495,3 +495,17 @@ with col1:
                 st.info("💡 Essaye avec plus de données (période plus longue) ou le mode Auto")
     else:
         st.info("👆 Clique sur 'Prédire' pour lancer la prévision ARIMA")
+
+# ========================
+# FOOTER
+# ========================
+
+st.markdown("---")
+col1, col2, col3 = st.columns(3)
+
+with col1:
+    st.caption(f"📡 {asset} - Finnhub API")
+with col2:
+    st.caption("🔄 Auto-refresh: 5 min")
+with col3:
+    st.caption(f"⏰ {datetime.now().strftime('%d/%m/%Y %H:%M:%S')}")
