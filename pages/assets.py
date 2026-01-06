@@ -189,3 +189,84 @@ active_portfolio = portfolio_mom if strategy == "Momentum" else portfolio_bh
 # Métriques
 metrics = calculate_metrics(active_portfolio)
 price_change = ((prices.iloc[-1] / prices.iloc[0]) - 1) * 100
+
+# ========================
+# AFFICHAGE DES MÉTRIQUES
+# ========================
+
+st.subheader("📊 Performance")
+
+col1, col2, col3, col4, col5 = st.columns(5)
+
+with col1:
+    st.metric("Prix Actuel", f"€{prices.iloc[-1]:.2f}", f"{price_change:+.2f}%")
+
+with col2:
+    st.metric("Rendement Total", f"{metrics['total_return']:.2f}%")
+
+with col3:
+    st.metric("Sharpe Ratio", f"{metrics['sharpe_ratio']:.2f}")
+
+with col4:
+    st.metric("Max Drawdown", f"{metrics['max_drawdown']:.2f}%")
+
+with col5:
+    st.metric("Volatilité", f"{metrics['volatility']:.2f}%")
+
+st.markdown("---")
+
+# ========================
+# GRAPHIQUE PRINCIPAL
+# ========================
+
+st.subheader(f"📈 {asset} - Stratégie: {strategy}")
+
+fig = go.Figure()
+
+# Courbe 1: Prix de l'actif (axe Y gauche)
+fig.add_trace(go.Scatter(
+    x=prices.index,
+    y=prices,
+    name="Prix de l'actif",
+    line=dict(color='#1f77b4', width=2),
+    yaxis='y1'
+))
+
+# Courbe 2: Valeur du portefeuille (axe Y droit)
+fig.add_trace(go.Scatter(
+    x=active_portfolio.index,
+    y=active_portfolio,
+    name=f"Portefeuille ({strategy})",
+    line=dict(color='#ff7f0e', width=2),
+    yaxis='y2'
+))
+
+# Configuration avec 2 axes Y
+fig.update_layout(
+    height=500,
+    hovermode='x unified',
+    xaxis=dict(title="Date", showgrid=True, gridcolor='rgba(128,128,128,0.2)'),
+    yaxis=dict(
+        title=dict(text="Prix de l'actif (€)", font=dict(color='#1f77b4')),
+        tickfont=dict(color='#1f77b4'),
+        showgrid=True,
+        gridcolor='rgba(128,128,128,0.2)'
+    ),
+    yaxis2=dict(
+        title=dict(text="Valeur du Portefeuille (€)", font=dict(color='#ff7f0e')),
+        tickfont=dict(color='#ff7f0e'),
+        overlaying='y',
+        side='right',
+        showgrid=False
+    ),
+    legend=dict(
+        orientation="h",
+        yanchor="bottom",
+        y=1.02,
+        xanchor="right",
+        x=1
+    ),
+    plot_bgcolor='white'
+)
+
+st.plotly_chart(fig, use_container_width=True)
