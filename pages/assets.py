@@ -119,9 +119,11 @@ st.sidebar.header("⚙️ Configuration")
 
 # Asset selection
 available_assets = {
-    "Stocks": ["AAPL", "MSFT", "GOOGL", "TSLA"],
-    "Forex": ["FX:EURUSD"],
-    "Crypto": ["BINANCE:BTCUSDT"]
+    "Stocks US": ["AAPL", "MSFT", "NVDA", "TSLA"],      # US Tech
+    "Stocks EU": ["MC.PA", "OR.PA"],                    # French Luxury (LVMH, L'Oréal)
+    "Commodities": ["GC=F"],                            # Gold Futures
+    "Forex": ["FX:EURUSD"],                             # Forex
+    "Crypto": ["BINANCE:BTCUSDT", "BINANCE:ETHUSDT"]    # Crypto
 }
 
 asset_type = st.sidebar.selectbox("Asset Type", list(available_assets.keys()))
