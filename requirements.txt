@@ -4,3 +4,6 @@ numpy
 plotly
 requests
 streamlit-autorefresh
+pytz
+yfinance
+statsmodels
