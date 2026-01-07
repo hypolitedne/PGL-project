@@ -11,6 +11,19 @@ This tool provides a professional-grade dashboard for real-time portfolio analys
 * **Market Movers**: Automated tracking of the top gainers and laggards within a custom watchlist.
 * **Live Data**: Dynamic updates of asset prices and daily variations.
 
+### 2. Single Asset Analysis (Quant A Module)
+* **Dynamic Asset Selection**: Analyze a wide range of assets including US & EU Stocks, Commodities (Gold), Forex, and Cryptocurrencies.
+* **Algorithmic Trading Strategies**:
+    * **Buy and Hold**: Benchmark strategy calculating returns from initial purchase.
+    * **Momentum Strategy**: Implements a Trend-Following algorithm using Moving Averages to generate Buy/Sell signals.
+* **Backtesting Engine**:
+    * **Visual Comparison**: Interactive dual-axis charts comparing asset price vs. portfolio value.
+    * **Performance Metrics**: Comparative table showing Total Return, Sharpe Ratio, Max Drawdown, and Volatility for both strategies.
+* **Advanced Forecasting (Bonus)**:
+    * **ARIMA Predictive Modeling**: Integrated Time-Series forecasting using the ARIMA model.
+    * **Auto-Parameter Search**: Includes a grid-search algorithm to automatically find the best `(p, d, q)` parameters (minimizing AIC).
+    * **Uncertainty Visualization**: Forecasts include 95% confidence intervals to visualize prediction risk.
+
 ### 2. Quantitative Portfolio Analysis (Quant B Module)
 * **Multi-Asset Support**: Track a diversified portfolio including Stocks (US & EU), Forex, Crypto, and Commodities (Gold).
 * **Dynamic Allocation**:
